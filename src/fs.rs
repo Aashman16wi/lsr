@@ -1,6 +1,6 @@
 //! Filesystem operations - collecting and reading directory entries
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use globset::{GlobBuilder, GlobMatcher};
 use ignore::{DirEntry, Walk, WalkBuilder};
 use rayon::prelude::*;
@@ -180,9 +180,26 @@ fn collect_single_path(
 
     // Check if path exists
     let metadata = if args.dereference {
-        fs::metadata(path).with_context(|| format!("Failed to stat {}", path.display()))?
+        fs::metadata(path)
     } else {
-        fs::symlink_metadata(path).with_context(|| format!("Failed to lstat {}", path.display()))?
+        fs::symlink_metadata(path)
+    };
+
+    let metadata = match metadata {
+        Ok(m) => m,
+        Err(e) => {
+            if args.verbose {
+                eprintln!("Warning: Failed to stat {}: {}", path.display(), e);
+            }
+            // If it's a single file that we can't stat, try to process it anyway
+            // (e.g., broken symlink to file)
+            if !args.dereference {
+                if let Some(entry_data) = process_single_path(path, args)? {
+                    entries.push(entry_data);
+                }
+            }
+            return Ok(entries);
+        }
     };
 
     if metadata.is_dir() && !args.dereference {
@@ -347,16 +364,26 @@ fn process_entry(entry: &DirEntry, args: &Args) -> Result<Option<EntryData>> {
 
 fn process_single_path(path: &Path, args: &Args) -> Result<Option<EntryData>> {
     let metadata = if args.dereference {
-        fs::metadata(path)?
+        fs::metadata(path)
     } else {
-        fs::symlink_metadata(path)?
+        fs::symlink_metadata(path)
+    };
+
+    let metadata = match metadata {
+        Ok(m) => m,
+        Err(e) => {
+            if args.verbose {
+                eprintln!("Warning: Failed to stat {}: {}", path.display(), e);
+            }
+            return Ok(None);
+        }
     };
 
     let file_type = FileType::from_metadata(&metadata);
 
-    // Get symlink target
+    // Get symlink target (gracefully handle broken symlinks)
     let symlink_target = if file_type == FileType::Symlink {
-        Some(fs::read_link(path)?)
+        fs::read_link(path).ok()
     } else {
         None
     };
@@ -365,6 +392,19 @@ fn process_single_path(path: &Path, args: &Args) -> Result<Option<EntryData>> {
     let mime_type = mime_guess::from_path(path)
         .first_raw()
         .map(|s| s.to_string());
+
+    // Gracefully handle timestamps that may fail on virtual filesystems (/proc, /dev, etc.)
+    let modified = metadata.modified().unwrap_or(SystemTime::UNIX_EPOCH);
+    let accessed = metadata.accessed().unwrap_or(SystemTime::UNIX_EPOCH);
+    let created = metadata.created().ok();
+
+    // ctime is typically available on Unix; use epoch as fallback
+    let ctime = metadata.ctime();
+    let changed = if ctime > 0 {
+        SystemTime::UNIX_EPOCH + std::time::Duration::new(ctime as u64, 0)
+    } else {
+        SystemTime::UNIX_EPOCH
+    };
 
     let entry = EntryData {
         path: path.to_path_buf(),
@@ -375,22 +415,19 @@ fn process_single_path(path: &Path, args: &Args) -> Result<Option<EntryData>> {
             .to_string(),
         file_type,
         size: metadata.len(),
-        total_size: metadata.len(), // Default to file size
+        total_size: metadata.len(),
         blocks: metadata.blocks(),
         permissions: metadata.mode() & 0o7777,
         nlink: metadata.nlink(),
         uid: metadata.uid(),
         gid: metadata.gid(),
         inode: metadata.ino(),
-        modified: metadata.modified()?,
-        accessed: metadata.accessed()?,
-        created: metadata.created().ok(),
-        changed: {
-            let ctime = metadata.ctime();
-            SystemTime::UNIX_EPOCH + std::time::Duration::new(ctime as u64, 0)
-        },
+        modified,
+        accessed,
+        created,
+        changed,
         symlink_target,
-        git_status: None, // Will be filled later if needed
+        git_status: None,
         mime_type,
     };
 

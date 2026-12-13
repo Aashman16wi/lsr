@@ -122,6 +122,44 @@ MIT OR Apache-2.0. See `LICENSE-MIT` and `LICENSE-APACHE`.
 
 ---
 
+## Benchmarks
+
+Tested on **Intel Core i3 9th Gen (i3-9100F), 16 GB RAM, Arch Linux 6.11**, using `hyperfine` with `--warmup 5`.
+
+### Small directory (50 files + 1 subdir, 10 files)
+
+| Command | Mean Wall Time [ms] | Change |
+|:---|---:|---:|
+| `lsr /tmp/bench_small` | 2.4 ± 0.7 | — |
+| `eza /tmp/bench_small` | 2.8 ± 0.3 | +18.3% |
+
+### Git repository (lsr source tree)
+
+| Command | Mean Wall Time [ms] | Change |
+|:---|---:|---:|
+| `lsr /home/aashmanr/rls` | 2.0 ± 0.4 | — |
+| `eza /home/aashmanr/rls` | 2.7 ± 0.3 | +34.2% |
+
+### Large directory (/usr/bin, ~3000 entries)
+
+| Command | Mean Wall Time [ms] | Change |
+|:---|---:|---:|
+| `lsr /usr/bin` | 30.1 ± 1.7 | — |
+| `eza /usr/bin` | 32.6 ± 2.2 | +8.3% |
+
+### Memory usage
+
+| Scenario | lsr | eza |
+|:---|---:|---:|
+| Small dir | 5.8 MiB | 6.7 MiB |
+| Git repo | 5.8 MiB | 6.8 MiB |
+| /usr/bin | 10.7 MiB | 11.0 MiB |
+
+`lsr` is consistently faster and uses slightly less memory across all test scenarios.
+---
+
+## Contributing
+
 ## Contributing
 
 ```bash
