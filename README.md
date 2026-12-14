@@ -23,7 +23,17 @@ lsr -O json           # machine output
 
 ## Install
 
-### From source (recommended)
+### Prebuilt binaries (quickest)
+
+Prebuilt binaries are available on the [releases page](https://github.com/Aashman16wi/lsr/releases) for Linux (x86_64 glibc/musl, aarch64 glibc) and macOS (x86_64, Apple Silicon).
+
+Quick install via the installer script:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Aashman16wi/lsr/main/install.sh | bash
+```
+
+### Build from source
 
 ```bash
 git clone https://github.com/Aashman16wi/lsr
@@ -33,17 +43,7 @@ mkdir -p ~/.local/bin
 install -m755 target/release/lsr ~/.local/bin/lsr
 ```
 
-Requires Rust 1.85+. Add `~/.local/bin` to your PATH.
-
-### Prebuilt binaries
-
-When there's a release, grab it from the [releases page](https://github.com/Aashman16wi/lsr/releases) or:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/Aashman16wi/lsr/main/install.sh | bash
-```
-
-Builds exist for Linux x86_64 (glibc + musl), Linux aarch64 (glibc), and macOS (Intel + Apple Silicon). Not on crates.io yet.
+Requires Rust 1.85+. Add `~/.local/bin` to your PATH. For a minimal build without preview features, use `cargo build --release --no-default-features`.
 
 ---
 
@@ -137,8 +137,8 @@ Tested on **Intel Core i3 9th Gen (i3-9100F), 16 GB RAM, Arch Linux 6.11**, usin
 
 | Command | Mean Wall Time [ms] | Change |
 |:---|---:|---:|
-| `lsr /home/aashmanr/rls` | 2.0 ± 0.4 | — |
-| `eza /home/aashmanr/rls` | 2.7 ± 0.3 | +34.2% |
+| `lsr ./lsr-repo` | 2.0 ± 0.4 | — |
+| `eza ./lsr-repo` | 2.7 ± 0.3 | +34.2% |
 
 ### Large directory (/usr/bin, ~3000 entries)
 
@@ -157,8 +157,6 @@ Tested on **Intel Core i3 9th Gen (i3-9100F), 16 GB RAM, Arch Linux 6.11**, usin
 
 `lsr` is consistently faster and uses slightly less memory across all test scenarios.
 ---
-
-## Contributing
 
 ## Contributing
 

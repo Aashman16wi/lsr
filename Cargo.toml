@@ -6,6 +6,9 @@ rust-version = "1.85"
 description = "A fast, modern, feature-rich ls replacement written in Rust"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/Aashman16wi/lsr"
+readme = "README.md"
+keywords = ["ls", "cli", "terminal", "filesystem", "tree"]
+categories = ["command-line-utilities"]
 
 [dependencies]
 # CLI argument parsing

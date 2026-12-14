@@ -191,14 +191,8 @@ fn collect_single_path(
             if args.verbose {
                 eprintln!("Warning: Failed to stat {}: {}", path.display(), e);
             }
-            // If it's a single file that we can't stat, try to process it anyway
-            // (e.g., broken symlink to file)
-            if !args.dereference {
-                if let Some(entry_data) = process_single_path(path, args)? {
-                    entries.push(entry_data);
-                }
-            }
-            return Ok(entries);
+            // Path doesn't exist or can't be accessed - return error for proper exit code
+            anyhow::bail!("Failed to access '{}': {}", path.display(), e);
         }
     };
 
