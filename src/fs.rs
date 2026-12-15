@@ -3,6 +3,7 @@
 use anyhow::Result;
 use globset::{GlobBuilder, GlobMatcher};
 use ignore::{DirEntry, Walk, WalkBuilder};
+use pdqsort::sort_by;
 use rayon::prelude::*;
 use std::collections::HashMap;
 use std::fs;
@@ -456,7 +457,7 @@ fn sort_entries(entries: &mut [EntryData], args: &Args, group_dirs_first: bool) 
     let reverse = args.reverse;
     let group_dirs = group_dirs_first;
 
-    entries.sort_by(|a, b| {
+    sort_by(entries, |a, b| {
         // Group directories first
         if group_dirs {
             let a_is_dir = matches!(a.file_type, FileType::Directory);
@@ -502,7 +503,7 @@ fn apply_grouping(entries: &mut [EntryData], mode: &str) {
     match mode {
         "ext" => {
             // Group by file extension
-            entries.sort_by(|a, b| {
+            sort_by(entries, |a, b| {
                 let a_ext = a.path.extension().and_then(|s| s.to_str()).unwrap_or("");
                 let b_ext = b.path.extension().and_then(|s| s.to_str()).unwrap_or("");
                 a_ext.cmp(b_ext).then_with(|| a.name.cmp(&b.name))
@@ -510,7 +511,7 @@ fn apply_grouping(entries: &mut [EntryData], mode: &str) {
         }
         "date" => {
             // Group by modification date (day)
-            entries.sort_by(|a, b| {
+            sort_by(entries, |a, b| {
                 let a_day = system_time_secs(a.modified) / 86_400;
                 let b_day = system_time_secs(b.modified) / 86_400;
                 b_day.cmp(&a_day).then_with(|| a.name.cmp(&b.name)) // newest first
@@ -518,7 +519,7 @@ fn apply_grouping(entries: &mut [EntryData], mode: &str) {
         }
         "size" => {
             // Group by size buckets
-            entries.sort_by(|a, b| {
+            sort_by(entries, |a, b| {
                 let a_bucket = size_bucket(a.size);
                 let b_bucket = size_bucket(b.size);
                 b_bucket.cmp(&a_bucket).then_with(|| a.size.cmp(&b.size)) // largest first

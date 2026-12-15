@@ -3,6 +3,7 @@
 use anyhow::Result;
 use config::{Config, Environment, File};
 use dirs::config_dir;
+use pdqsort::sort_by;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Component, Path, PathBuf};
@@ -327,7 +328,7 @@ impl LsrConfig {
             .iter()
             .filter(|(pattern, _)| Self::match_path(path, pattern))
             .collect();
-        matches.sort_by(|(a, _), (b, _)| {
+        sort_by(&mut matches, |(a, _), (b, _)| {
             Self::pattern_specificity(a)
                 .cmp(&Self::pattern_specificity(b))
                 .then_with(|| a.cmp(b))

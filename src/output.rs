@@ -7,6 +7,7 @@ use crate::format::{
 use crate::fs::{EntryData, FileType};
 use crate::icons::get_icon;
 use anyhow::Result;
+use pdqsort::sort_by;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use unicode_width::UnicodeWidthStr;
@@ -356,7 +357,7 @@ impl TreeNode {
 
         // Print children
         let mut children: Vec<_> = self.children.values().collect();
-        children.sort_by(|a, b| a.name.cmp(&b.name));
+        sort_by(&mut children, |a, b| a.name.cmp(&b.name));
 
         let child_count = children.len();
         let max_show = max_children.unwrap_or(child_count);
