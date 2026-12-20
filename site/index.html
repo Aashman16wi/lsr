@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lsr — a modern ls</title>
+<meta name="description" content="lsr is a modern ls replacement written in Rust: git status, Nerd Font icons, tree view, recursive sizes, archive listing and JSON output in one command.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html">lsr</a>
+    <nav class="nav">
+      <a href="#install">install</a>
+      <a href="#flags">flags</a>
+      <a href="#details">details</a>
+      <a href="#benchmarks">benchmarks</a>
+      <a href="https://github.com/Aashman16wi/lsr">github</a>
+      <a href="https://crates.io/crates/lsr">crates.io</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <h1>lsr<span class="cursor">_</span></h1>
+    <p class="tagline">
+      A modern <code>ls</code> written in Rust. It acts like <code>ls</code> for
+      everyday use and adds the things I kept wishing <code>ls</code> had: git
+      status, Nerd Font icons, tree view, recursive directory sizes, archive
+      inspection, and JSON/CSV output — one command instead of four.
+    </p>
+    <div class="meta">
+      <span class="pill hot">v0.1.0</span>
+      <span class="pill">MIT OR Apache-2.0</span>
+      <span class="pill">Rust</span>
+      <span class="pill">Linux &middot; macOS</span>
+    </div>
+  </div>
+
+  <div class="term">
+    <div class="bar">lsr -l — the real program, on its own source tree</div>
+    <pre>drwxr-xr-x    4.00K Nov 25 17:12    src
+drwxr-xr-x    4.00K Nov 22 12:45    target
+-rw-r--r--    52.2K Dec 15 08:51    Cargo.lock
+-rw-r--r--    1.54K Dec 15 08:50    Cargo.toml
+-rw-r--r--    11.1K Nov 24 19:52    LICENSE-APACHE
+-rw-r--r--    1.04K Nov 24 19:52    LICENSE-MIT
+-rw-r--r--    5.20K Dec 13 11:57    README.md
+-rwxr-xr-x    1.11K Nov 24 19:32    benchmark.sh
+-rwxr-xr-x    3.27K Nov 25 17:16    install.sh</pre>
+  </div>
+
+  <div class="note">
+    <strong>Status:</strong> 0.1.0, early development. The CLI will probably
+    change. Icons need a patched Nerd Font in your terminal; without one, use
+    <code>--icons never</code>.
+  </div>
+
+  <section id="install">
+    <h2 class="section">Install</h2>
+
+    <h3>Installer script (quickest)</h3>
+    <pre>curl -fsSL https://raw.githubusercontent.com/Aashman16wi/lsr/main/install.sh | bash</pre>
+
+    <h3>Prebuilt program</h3>
+    <p class="lead">
+      The <a href="https://github.com/Aashman16wi/lsr/releases">releases page</a>
+      has a program for every system that is built. The installer picks the right
+      one for you; the links are here if you want to take it by hand:
+    </p>
+    <table>
+      <thead>
+        <tr><th>System</th><th>File</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Linux x86-64 (glibc)</td>
+          <td><a href="https://github.com/Aashman16wi/lsr/releases/latest/download/lsr-x86_64-unknown-linux-gnu.tar.gz">lsr-x86_64-unknown-linux-gnu.tar.gz</a></td>
+        </tr>
+        <tr>
+          <td>Linux x86-64 (musl)</td>
+          <td><a href="https://github.com/Aashman16wi/lsr/releases/latest/download/lsr-x86_64-unknown-linux-musl.tar.gz">lsr-x86_64-unknown-linux-musl.tar.gz</a></td>
+        </tr>
+        <tr>
+          <td>Linux aarch64 (glibc)</td>
+          <td><a href="https://github.com/Aashman16wi/lsr/releases/latest/download/lsr-aarch64-unknown-linux-gnu.tar.gz">lsr-aarch64-unknown-linux-gnu.tar.gz</a></td>
+        </tr>
+        <tr>
+          <td>macOS (Intel)</td>
+          <td><a href="https://github.com/Aashman16wi/lsr/releases/latest/download/lsr-x86_64-apple-darwin.tar.gz">lsr-x86_64-apple-darwin.tar.gz</a></td>
+        </tr>
+        <tr>
+          <td>macOS (Apple silicon)</td>
+          <td><a href="https://github.com/Aashman16wi/lsr/releases/latest/download/lsr-aarch64-apple-darwin.tar.gz">lsr-aarch64-apple-darwin.tar.gz</a></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>From crates.io</h3>
+    <pre><span class="c"># the published version</span>
+cargo install lsr</pre>
+
+    <h3>Build it yourself</h3>
+    <pre>git clone https://github.com/Aashman16wi/lsr
+cd lsr
+cargo build --release
+mkdir -p ~/.local/bin
+install -m755 target/release/lsr ~/.local/bin/lsr</pre>
+    <p class="lead">
+      Requires Rust 1.85+. Add <code>~/.local/bin</code> to your PATH. For a
+      minimal build without preview features:
+      <code>cargo build --release --no-default-features</code>.
+    </p>
+
+    <div class="links">
+      <a class="btn primary" href="https://github.com/Aashman16wi/lsr">GitHub</a>
+      <a class="btn" href="https://github.com/Aashman16wi/lsr/releases">Downloads</a>
+      <a class="btn" href="https://crates.io/crates/lsr">crates.io</a>
+      <a class="btn" href="https://github.com/Aashman16wi/lsr/blob/main/README.md">Full readme</a>
+    </div>
+  </section>
+
+  <section id="flags">
+    <h2 class="section">The flags you'll actually use</h2>
+    <table>
+      <thead>
+        <tr><th>Command</th><th>What it does</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>lsr</code></td><td>basic columns (like <code>ls</code>)</td></tr>
+        <tr><td><code>lsr -a</code></td><td>show hidden files</td></tr>
+        <tr><td><code>lsr -l</code></td><td>long view</td></tr>
+        <tr><td><code>lsr -l --git</code></td><td>long + git status</td></tr>
+        <tr><td><code>lsr -T</code></td><td>tree view</td></tr>
+        <tr><td><code>lsr -T --depth 2</code></td><td>tree, 2 levels</td></tr>
+        <tr><td><code>lsr --du</code></td><td>recursive dir sizes</td></tr>
+        <tr><td><code>lsr --grep "foo"</code></td><td>files containing "foo"</td></tr>
+        <tr><td><code>lsr --group-by ext</code></td><td>group by extension</td></tr>
+        <tr><td><code>lsr -O json</code></td><td>JSON output</td></tr>
+        <tr><td><code>lsr --archive file.zip</code></td><td>list archive</td></tr>
+        <tr><td><code>lsr -w</code></td><td>watch for changes</td></tr>
+      </tbody>
+    </table>
+    <p class="lead">Full flag list: <code>lsr --help</code>.</p>
+
+    <div class="term">
+      <div class="bar">a few of them at once</div>
+      <pre><span class="g">lsr -l --git</span>          <span class="c"># long view with git status</span>
+<span class="g">lsr -T --depth 2</span>      <span class="c"># tree, two levels</span>
+<span class="g">lsr -l --du</span>           <span class="c"># recursive directory sizes</span>
+<span class="g">lsr --grep "TODO"</span>     <span class="c"># find files containing text</span>
+<span class="g">lsr --archive data.zip</span>
+<span class="g">lsr -O json</span>           <span class="c"># machine output</span></pre>
+    </div>
+  </section>
+
+  <section id="details">
+    <h2 class="section">The details</h2>
+
+    <h3>Hidden files</h3>
+    <p class="lead">
+      Hidden by default (<code>.</code> prefix). Gitignored files are <em>not</em>
+      hidden; that's what <code>ls</code> does. Use <code>--ignore "*.log"</code>
+      if you want to filter them.
+    </p>
+
+    <h3>Icons and colors</h3>
+    <ul class="plain">
+      <li><strong>Icons</strong> — Nerd Font glyphs, so you need a patched font.
+        <code>--icons never</code> disables them, <code>--icons always</code>
+        forces them, default is auto (only on a TTY).</li>
+      <li><strong>Colors</strong> — truecolor themes.
+        <code>--color never</code> / <code>always</code> / <code>auto</code>;
+        <code>NO_COLOR</code> disables auto color.</li>
+      <li><strong>Themes</strong> — <code>default</code>, <code>dev</code>,
+        <code>minimal</code>, <code>tokyo-night</code>,
+        <code>catppuccin-mocha</code>, <code>gruvbox</code>,
+        <code>rose-pine</code>. <code>--theme minimal</code> gives plain columns,
+        no icons, no color.</li>
+    </ul>
+
+    <h3>Looking deeper</h3>
+    <ul class="plain">
+      <li><strong>Tree depth</strong> — unlimited by default; set
+        <code>format.depth</code> in the config or use <code>--depth N</code>.
+        Large trees (100+ entries) fall back to a regular listing with a warning.</li>
+      <li><strong><code>--du</code></strong> — walks directories recursively and
+        respects <code>--ignore</code> and the hidden settings.</li>
+      <li><strong><code>--grep</code></strong> — case-insensitive, scans regular
+        text files up to 10 MB. Binary/large files and directories stay visible,
+        so you still see where matches live.</li>
+      <li><strong><code>--group-by</code></strong> — <code>ext</code>,
+        <code>date</code>, or <code>size</code>: sorts into contiguous groups,
+        no headers printed.</li>
+      <li><strong>Archives</strong> — zip, tar, tar.gz, tar.zst, with paths
+        normalized (no <code>./</code> prefixes).</li>
+    </ul>
+
+    <h3>Configuration</h3>
+    <pre><span class="c"># write a starting config, then edit it</span>
+lsr --generate-config &gt; ~/.config/lsr/config.toml</pre>
+    <p class="lead">
+      Precedence: defaults &rarr; user config &rarr; project
+      <code>.lsr.toml</code> &rarr; env vars &rarr; theme. CLI flags always win.
+      Env vars use a double underscore between sections
+      (<code>LSR_DISPLAY__ICONS=always</code>, <code>LSR_FORMAT__DEFAULT=long</code>).
+    </p>
+    <pre><span class="c">~/.config/lsr/config.toml</span>
+[display]
+icons = "auto"
+color = "auto"
+
+[format]
+default = "default"
+<span class="c"># depth = 3   # omit for unlimited</span></pre>
+    <p class="lead">
+      Exit codes: 0 success, 1 runtime error (bad path, missing config, unknown
+      theme), 2 usage error. A malformed config warns and falls back to defaults.
+    </p>
+
+    <h3>Platforms</h3>
+    <ul class="plain">
+      <li><strong>Linux</strong> — x86-64 (glibc + musl), aarch64 (glibc)</li>
+      <li><strong>macOS</strong> — Intel and Apple silicon</li>
+      <li><strong>Windows</strong> — not supported (Unix metadata)</li>
+    </ul>
+    <p class="lead">
+      The installer picks musl on musl systems. For aarch64 musl, build from
+      source.
+    </p>
+  </section>
+
+  <section id="benchmarks">
+    <h2 class="section">Benchmarks</h2>
+    <p class="lead">
+      Measured with <code>hyperfine --warmup 5</code> on an Intel Core i3-9100F
+      with 16 GB RAM, Arch Linux 6.11, against <code>eza</code>.
+    </p>
+
+    <h3>Small directory (50 files + 1 subdir, 10 files)</h3>
+    <table>
+      <thead>
+        <tr><th>Command</th><th>Mean wall time</th><th>Change</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>lsr</code></td><td>2.4 &plusmn; 0.7 ms</td><td>&mdash;</td></tr>
+        <tr><td><code>eza</code></td><td>2.8 &plusmn; 0.3 ms</td><td>+18.3%</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Git repository (lsr's own source tree)</h3>
+    <table>
+      <thead>
+        <tr><th>Command</th><th>Mean wall time</th><th>Change</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>lsr</code></td><td>2.0 &plusmn; 0.4 ms</td><td>&mdash;</td></tr>
+        <tr><td><code>eza</code></td><td>2.7 &plusmn; 0.3 ms</td><td>+34.2%</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Large directory (/usr/bin, ~3000 entries)</h3>
+    <table>
+      <thead>
+        <tr><th>Command</th><th>Mean wall time</th><th>Change</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>lsr</code></td><td>30.1 &plusmn; 1.7 ms</td><td>&mdash;</td></tr>
+        <tr><td><code>eza</code></td><td>32.6 &plusmn; 2.2 ms</td><td>+8.3%</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Memory usage</h3>
+    <table>
+      <thead>
+        <tr><th>Scenario</th><th>lsr</th><th>eza</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Small dir</td><td>5.8 MiB</td><td>6.7 MiB</td></tr>
+        <tr><td>Git repo</td><td>5.8 MiB</td><td>6.8 MiB</td></tr>
+        <tr><td>/usr/bin</td><td>10.7 MiB</td><td>11.0 MiB</td></tr>
+      </tbody>
+    </table>
+    <p class="lead">
+      lsr is consistently faster and uses slightly less memory across all three
+      test scenarios — on that machine, with those directories.
+    </p>
+  </section>
+
+  <section id="notes">
+    <h2 class="section">Good to know</h2>
+    <ul class="plain">
+      <li>This is a personal project at <strong>0.1.0, early development</strong>.
+        The CLI will probably change.</li>
+      <li>Icons need a <strong>patched Nerd Font</strong> in your terminal;
+        without one, run <code>lsr --icons never</code>.</li>
+      <li>Windows is not supported (lsr reads Unix metadata).</li>
+      <li>Contributing checks: <code>cargo fmt --check</code>,
+        <code>cargo clippy --all-targets -- -D warnings</code>,
+        <code>cargo test</code>. Bug reports and PRs welcome.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    lsr is written in Rust and licensed under MIT OR Apache-2.0.
+    Source, issues and downloads are on
+    <a href="https://github.com/Aashman16wi/lsr">github.com/Aashman16wi/lsr</a>.
+    Its sibling project is
+    <a href="https://github.com/Aashman16wi/rfn">rfn</a>, a terminal file manager.
+  </div>
+</footer>
+
+</body>
+</html>
