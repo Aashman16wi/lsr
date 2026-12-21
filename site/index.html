@@ -5,7 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>lsr — a modern ls</title>
 <meta name="description" content="lsr is a modern ls replacement written in Rust: git status, Nerd Font icons, tree view, recursive sizes, archive listing and JSON output in one command.">
+<meta property="og:title" content="lsr — a modern ls">
+<meta property="og:description" content="A modern ls written in Rust: git status, Nerd Font icons, tree view, recursive sizes, archives, JSON/CSV output and 12 color themes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aashman16wi.github.io/lsr/">
+<meta property="og:image" content="https://aashman16wi.github.io/lsr/assets/og-preview.png">
+<meta property="og:site_name" content="lsr">
+<meta property="og:locale" content="en_US">
 <link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 
@@ -39,6 +47,13 @@
       <span class="pill">Rust</span>
       <span class="pill">Linux &middot; macOS</span>
     </div>
+    <div class="stats">
+      <span><strong>2.0 ms</strong> git repo</span>
+      <span><strong>30 ms</strong> /usr/bin</span>
+      <span><strong>12</strong> themes</span>
+      <span><strong>5</strong> formats</span>
+      <span><strong>5</strong> platforms</span>
+    </div>
   </div>
 
   <div class="term">
@@ -58,6 +73,17 @@ drwxr-xr-x    4.00K Nov 22 12:45    target
     <strong>Status:</strong> 0.1.0, early development. The CLI will probably
     change. Icons need a patched Nerd Font in your terminal; without one, use
     <code>--icons never</code>.
+  </div>
+
+  <div class="demo">
+    <div class="bar">demo &mdash; lsr in a real terminal</div>
+    <div class="demo-body" id="demo-body">
+      <p class="demo-fallback">
+        No recording here yet &mdash; drop <code>assets/demo.mp4</code> (or
+        <code>assets/demo.gif</code>) into the repo and it shows up in this
+        frame.
+      </p>
+    </div>
   </div>
 
   <section id="install">
@@ -319,6 +345,61 @@ default = "default"
     <a href="https://github.com/Aashman16wi/rfn">rfn</a>, a terminal file manager.
   </div>
 </footer>
+
+<script>
+// --- scroll reveal: sections rise in once, and never stay hidden ---
+(function () {
+  var sel = 'section, .term, .note, .demo';
+  function showAll() {
+    var all = document.querySelectorAll(sel);
+    for (var i = 0; i < all.length; i++) all[i].classList.add('in');
+  }
+  if (!('IntersectionObserver' in window)) { showAll(); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.05 });
+  var els = document.querySelectorAll(sel);
+  for (var i = 0; i < els.length; i++) io.observe(els[i]);
+})();
+
+// --- demo recording: try assets/demo.mp4 (true colors), then assets/demo.gif, else keep the note ---
+(function () {
+  var body = document.getElementById('demo-body');
+  if (!body) return;
+
+  function keepFallback() { /* the message stays as it is */ }
+
+  function tryGif() {
+    var img = document.createElement('img');
+    img.alt = 'lsr running in a real terminal';
+    img.addEventListener('load', function () {
+      body.textContent = '';
+      body.appendChild(img);
+    });
+    img.addEventListener('error', keepFallback);
+    img.src = 'assets/demo.gif';
+  }
+
+  var video = document.createElement('video');
+  video.controls = true;
+  video.loop = true;
+  video.muted = true;
+  video.autoplay = true;
+  video.playsInline = true;
+  video.setAttribute('aria-label', 'lsr running in a real terminal');
+  video.addEventListener('loadeddata', function () {
+    body.textContent = '';
+    body.appendChild(video);
+  });
+  video.addEventListener('error', tryGif);
+  video.src = 'assets/demo.mp4';
+})();
+</script>
 
 </body>
 </html>

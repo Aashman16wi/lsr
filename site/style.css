@@ -411,6 +411,37 @@ footer a {
   background: var(--panel);
 }
 
+.demo {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--panel-2);
+  margin: 1.25rem 0 1rem;
+}
+
+.demo .bar {
+  border-bottom: 1px solid var(--line);
+  padding: 0.4rem 0.8rem;
+  color: var(--dim);
+  font-size: 0.8rem;
+  background: var(--panel);
+}
+
+.demo-fallback {
+  margin: 0;
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+  color: var(--dim);
+  font-size: 0.9rem;
+}
+
+.demo-body img,
+.demo-body video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .term pre {
   border: none;
   border-radius: 0;
@@ -431,5 +462,75 @@ footer a {
 
   pre {
     font-size: 0.8rem;
+  }
+}
+
+/* ---------------------------------------------------------- stats strip */
+
+.stats {
+  margin-top: 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.6rem;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--line-soft);
+  background: var(--panel-2);
+  border-radius: 8px;
+  font-size: 0.84rem;
+  color: var(--dim);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.stats strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------- motion: blink + rise */
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.hero h1 .cursor {
+  animation: blink 1.1s step-end infinite;
+}
+
+.js section,
+.js .term,
+.js .note,
+.js .demo {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.js section.in,
+.js .term.in,
+.js .note.in,
+.js .demo.in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero h1 .cursor {
+    animation: none;
+  }
+
+  .js section,
+  .js .term,
+  .js .note,
+  .js .demo {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
