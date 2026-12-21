@@ -1,4 +1,4 @@
-# lsr
+# ls-rust
 
 A modern `ls` replacement written in Rust. It acts like `ls` for everyday use and adds the things I kept wishing `ls` had: git status, Nerd Font icons, tree view, recursive directory sizes, archive inspection, and JSON/CSV output.
 
@@ -11,9 +11,9 @@ A modern `ls` replacement written in Rust. It acts like `ls` for everyday use an
 `ls` is fine. But I got tired of typing `ls -la`, then `git status`, then `tree -L 2`, then `du -sh *` just to understand a directory. `ls-rust` puts that in one command.
 
 ```
-lsr -l --git          # long view with git status
-lsr -T --depth 2      # tree, two levels
-lsr -l --du           # recursive directory sizes
+ls-rust -l --git          # long view with git status
+ls-rust -T --depth 2      # tree, two levels
+ls-rust -l --du           # recursive directory sizes
 lsr --grep "TODO"     # find files containing text
 lsr --archive data.zip
 lsr -O json           # machine output
