@@ -211,6 +211,14 @@ fn generate_default_config() {
 # git_ignored = "#606060"
 # git_renamed = "#5fafff"
 # git_conflicted = "#ff00ff"
+# perms = "#808080"      # permissions column
+# size = "#5fd75f"       # size column
+# date = "#5fafff"       # date column
+
+# Built-in theme (or use --theme / LSR_THEME): default, minimal,
+# tokyo-night, catppuccin-mocha, catppuccin-latte, gruvbox, rose-pine,
+# onedark, dracula, nord, solarized-dark, kanagawa
+# theme = "gruvbox"
 
 # Per-directory overrides (glob patterns).
 # `*` matches within one path component; `**` crosses directories.

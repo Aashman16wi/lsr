@@ -292,8 +292,14 @@ fn get_group_name(gid: u32, numeric: bool) -> String {
         .unwrap_or_else(|| gid.to_string())
 }
 
-/// Colorize permissions string and return styled string
-pub fn colorize_permissions(perms: &str, file_type: FileType) -> String {
+/// Colorize permissions string and return styled string.
+///
+/// A theme's `perms` color paints the whole column with one hex color;
+/// without it, the historical per-filetype colors apply.
+pub fn colorize_permissions(perms: &str, file_type: FileType, colors: &ColorsConfig) -> String {
+    if let Some((r, g, b)) = colors.perms.as_deref().and_then(parse_hex_color) {
+        return perms.truecolor(r, g, b).to_string();
+    }
     match file_type {
         FileType::Directory => perms.fg::<colors::BrightBlue>().to_string(),
         FileType::Symlink => perms.fg::<colors::BrightMagenta>().to_string(),
@@ -356,6 +362,17 @@ fn paint(name: &str, configured: Option<&str>, default: (u8, u8, u8), bold: bool
     }
 }
 
+/// Paint a whole column cell (size, date) with a configured hex color.
+///
+/// The text is left unchanged when the color is missing or invalid, so a
+/// theme that does not set these columns keeps the plain look.
+pub fn paint_column(text: &str, configured: Option<&str>) -> String {
+    match configured.and_then(parse_hex_color) {
+        Some((r, g, b)) => text.truecolor(r, g, b).to_string(),
+        None => text.to_string(),
+    }
+}
+
 /// Colorize git status icon using ANSI escape codes, honoring color overrides.
 fn colorize_git_icon(icon: &str, status: GitStatus, colors: &ColorsConfig) -> String {
     let configured = match status {
@@ -402,7 +419,7 @@ pub fn format_entry_long(entry: &EntryData, opts: &FormatOptions) -> String {
     // Permissions
     let perms = format_permissions(entry.permissions, entry.file_type);
     let perms_styled = if opts.use_color {
-        colorize_permissions(&perms, entry.file_type)
+        colorize_permissions(&perms, entry.file_type, &opts.colors)
     } else {
         perms
     };
@@ -432,7 +449,13 @@ pub fn format_entry_long(entry: &EntryData, opts: &FormatOptions) -> String {
         entry.size
     };
     let size_str = format_size(size_to_show, opts.human_readable);
-    parts.push(format!(" {:>8}", size_str));
+    // Pad before painting: the escape codes must not count toward the width.
+    let size_cell = format!(" {:>8}", size_str);
+    parts.push(if opts.use_color {
+        paint_column(&size_cell, opts.colors.size.as_deref())
+    } else {
+        size_cell
+    });
 
     // Time
     let time = match opts.time_field {
@@ -441,7 +464,12 @@ pub fn format_entry_long(entry: &EntryData, opts: &FormatOptions) -> String {
         crate::cli::TimeField::Created => entry.created.unwrap_or(entry.modified),
         crate::cli::TimeField::Changed => entry.changed,
     };
-    parts.push(format!(" {}", format_time(time, opts)));
+    let date_cell = format!(" {}", format_time(time, opts));
+    parts.push(if opts.use_color {
+        paint_column(&date_cell, opts.colors.date.as_deref())
+    } else {
+        date_cell
+    });
 
     // Name with icon
     let icon = if opts.show_icons {

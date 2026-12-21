@@ -100,7 +100,7 @@ default = "default"
 
 **Env vars** — `LSR_DISPLAY__ICONS=always`, `LSR_FORMAT__DEFAULT=long`, etc. Double underscore between sections.
 
-**Themes** — `default`, `dev`, `minimal`, `tokyo-night`, `catppuccin-mocha`, `gruvbox`, `rose-pine`. `--theme minimal` gives you plain columns, no icons, no color.
+**Themes** — `default`, `minimal`, `tokyo-night`, `catppuccin-mocha`, `catppuccin-latte`, `gruvbox`, `rose-pine`, `onedark`, `dracula`, `nord`, `solarized-dark`, `kanagawa`. Set one with `--theme`, or persist it with `theme = "gruvbox"` in the config file (or `LSR_THEME=gruvbox`). `--theme minimal` gives you plain columns, no icons, no color.
 
 **Exit codes** — 0 success, 1 runtime error (bad path, missing config, unknown theme), 2 usage error. Malformed config warns and falls back to defaults.
 

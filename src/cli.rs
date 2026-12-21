@@ -240,7 +240,7 @@ pub struct Args {
     #[arg(short = 'v', long)]
     pub verbose: bool,
 
-    /// Use a built-in color theme
+    /// Use a built-in color theme (also: theme = "..." in the config file)
     #[arg(long, value_name = "THEME")]
     pub theme: Option<String>,
 

@@ -2,7 +2,7 @@
 
 use crate::cli::Args;
 use crate::format::{
-    FormatOptions, colorize_name, format_entry_long, format_git_status, format_size,
+    FormatOptions, colorize_name, format_entry_long, format_git_status, format_size, paint_column,
 };
 use crate::fs::{EntryData, FileType};
 use crate::icons::get_icon;
@@ -330,7 +330,12 @@ impl TreeNode {
                     entry.size
                 };
                 suffix.push(' ');
-                suffix.push_str(&format_size(size, opts.human_readable));
+                let size_cell = format_size(size, opts.human_readable);
+                suffix.push_str(&if opts.use_color {
+                    paint_column(&size_cell, opts.colors.size.as_deref())
+                } else {
+                    size_cell
+                });
             }
             if let Some(status) = entry.git_status {
                 if let Some(status_str) = format_git_status(status, opts) {
