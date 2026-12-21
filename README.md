@@ -8,7 +8,7 @@ A modern `ls` replacement written in Rust. It acts like `ls` for everyday use an
 
 ## Why I built this
 
-`ls` is fine. But I got tired of typing `ls -la`, then `git status`, then `tree -L 2`, then `du -sh *` just to understand a directory. `lsr` puts that in one command.
+`ls` is fine. But I got tired of typing `ls -la`, then `git status`, then `tree -L 2`, then `du -sh *` just to understand a directory. `rust-ls` puts that in one command.
 
 ```
 lsr -l --git          # long view with git status
@@ -51,7 +51,7 @@ Requires Rust 1.85+. Add `~/.local/bin` to your PATH. For a minimal build withou
 
 | Flag | What it does |
 |------|--------------|
-| `lsr` | basic columns (like `ls`) |
+| `rust-ls` | basic columns (like `ls`) |
 | `lsr -a` | show hidden files |
 | `lsr -l` | long view |
 | `lsr -l --git` | long + git status |
@@ -155,7 +155,7 @@ Tested on **Intel Core i3 9th Gen (i3-9100F), 16 GB RAM, Arch Linux 6.11**, usin
 | Git repo | 5.8 MiB | 6.8 MiB |
 | /usr/bin | 10.7 MiB | 11.0 MiB |
 
-`lsr` is consistently faster and uses slightly less memory across all test scenarios.
+`rust-ls` is consistently faster and uses slightly less memory across all test scenarios.
 ---
 
 ## Contributing

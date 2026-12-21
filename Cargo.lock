@@ -880,39 +880,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
-name = "lsr"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "chrono",
- "clap",
- "clap_complete",
- "config",
- "dirs",
- "flate2",
- "globset",
- "ignore",
- "libc",
- "mime_guess",
- "notify",
- "owo-colors",
- "pdqsort",
- "rayon",
- "regex",
- "serde",
- "serde_json",
- "tar",
- "terminal_size",
- "toml",
- "tracing",
- "tracing-subscriber",
- "unicode-width",
- "users",
- "zip",
- "zstd 0.13.5",
-]
-
-[[package]]
 name = "matchers"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1299,6 +1266,39 @@ checksum = "3e0698206bcb8882bf2a9ecb4c1e7785db57ff052297085a6efd4fe42302068a"
 dependencies = [
  "cfg-if",
  "ordered-multimap",
+]
+
+[[package]]
+name = "rust-ls"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "clap",
+ "clap_complete",
+ "config",
+ "dirs",
+ "flate2",
+ "globset",
+ "ignore",
+ "libc",
+ "mime_guess",
+ "notify",
+ "owo-colors",
+ "pdqsort",
+ "rayon",
+ "regex",
+ "serde",
+ "serde_json",
+ "tar",
+ "terminal_size",
+ "toml",
+ "tracing",
+ "tracing-subscriber",
+ "unicode-width",
+ "users",
+ "zip",
+ "zstd 0.13.5",
 ]
 
 [[package]]

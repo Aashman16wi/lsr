@@ -1,9 +1,9 @@
 [package]
-name = "lsr"
+name = "rust-ls"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "A fast, modern, feature-rich ls replacement written in Rust"
+description = "A modern ls replacement written in Rust: git status, Nerd Font icons, tree view, recursive sizes, archive listing and JSON/CSV output — ls in rust"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/Aashman16wi/lsr"
 readme = "README.md"
