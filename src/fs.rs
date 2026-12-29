@@ -197,7 +197,7 @@ fn collect_single_path(
         }
     };
 
-    if metadata.is_dir() && !args.dereference {
+    if metadata.is_dir() {
         // It's a directory - walk it
         let walker = build_walker(path, args, max_depth);
 
@@ -760,6 +760,36 @@ mod tests {
             git_status: None,
             mime_type: None,
         }
+    }
+
+    #[test]
+    fn dereference_directory_argument_lists_contents() {
+        use clap::Parser;
+
+        let root =
+            std::env::temp_dir().join(format!("lsr-dereference-test-{}", std::process::id()));
+        let dir = root.join("sample");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("a.txt"), "").unwrap();
+        fs::write(dir.join("b.txt"), "").unwrap();
+        let link = root.join("link");
+        std::os::unix::fs::symlink(&dir, &link).unwrap();
+
+        let args = Args::parse_from(["lsr", "-L"]);
+        let names = |path: &Path| {
+            let mut entries: Vec<_> = collect_single_path(path, &args, Some(1))
+                .unwrap()
+                .into_iter()
+                .map(|entry| entry.name)
+                .collect();
+            entries.sort();
+            entries
+        };
+        let actual = (names(&dir), names(&link), names(&dir.join("a.txt")));
+        fs::remove_dir_all(root).unwrap();
+        assert_eq!(actual.0, ["a.txt", "b.txt"]);
+        assert_eq!(actual.1, ["a.txt", "b.txt"]);
+        assert_eq!(actual.2, ["a.txt"]);
     }
 
     #[test]
